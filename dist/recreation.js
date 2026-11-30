@@ -34,6 +34,21 @@
   }), { threshold: .04, rootMargin: '0px 0px -15px 0px' });
   $$('[data-aos]').forEach(el => reveals.observe(el));
 
+  const maps = $$('[class*="testimonials-map"][class*="__mapBlock"]');
+  if (maps.length && !reduced) {
+    const revealMap = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.replace('map-waiting', 'map-revealing');
+        revealMap.unobserve(entry.target);
+      }
+    });
+    maps.forEach(map => {
+      map.classList.add('map-waiting');
+      revealMap.observe(map);
+    });
+  }
+
   // Values count up as the corresponding result panels enter view.
   const counters = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;

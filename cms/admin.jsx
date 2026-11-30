@@ -39,7 +39,7 @@ function Icon({name, size=18}) {
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{shapes[name]}</svg>;
 }
-function Brand() { return <div className="brand"><span aria-hidden="true">n<span>.</span></span><div>Nixtio <small>CONTENT STUDIO</small></div></div>; }
+function Brand() { return <div className="brand"><div><img src="/assets/250-inc-logo-green.svg" width="112" height="32" alt="250 Inc"/><small>CONTENT STUDIO</small></div></div>; }
 function Gate({title, copy, children}) { return <main className="gate"><Brand/><p className="eyebrow">PRIVATE WORKSPACE</p><h1>{title}</h1><p>{copy}</p>{children}<a className="quiet" href="/">Back to website <Icon name="arrow" size={14}/></a></main>; }
 function Remote() {
   const {isLoading, isAuthenticated} = useConvexAuth();

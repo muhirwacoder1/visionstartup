@@ -162,7 +162,7 @@
       main.replaceChildren(node('p','cms-case-kicker','PROJECTS'),node('h1','','Project unavailable'),node('p','cms-case-summary','This project has not been published or has been removed.'));
       return;
     }
-    document.title = p.title + ' — Projects';
+    document.title = p.title + ' — 250 Inc';
     const lead = node('section','cms-case-lead');
     const meta = [p.category, p.year].filter(Boolean).join('   /   ');
     lead.append(node('p','cms-case-kicker', meta || 'SELECTED WORK'),node('h1','',p.title || 'Untitled project'),node('p','cms-case-summary',p.summary));
