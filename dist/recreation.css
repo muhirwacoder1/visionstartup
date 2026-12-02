@@ -104,3 +104,10 @@ header.on-dark [class*="__logo"] { filter: none !important; }
 }
 @keyframes map-column-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes map-portrait-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+
+.client-grid[role="list"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.client-grid .client-logo { display: block; width: min(66%, 10rem); height: 4.5rem; object-fit: contain; }
+@media (max-width: 767px) {
+  .client-grid[role="list"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .client-grid .client-logo { height: 3.75rem; }
+}
