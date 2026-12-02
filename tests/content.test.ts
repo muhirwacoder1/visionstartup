@@ -62,6 +62,18 @@ describe('CMS publication', () => {
     await expect(a.mutation(api.content.savePage,{route:'/',value:empty,revision:2,publish:true})).rejects.toThrow('newer version');
     await expect(a.mutation(api.content.savePage,{route:'/',value:{fields:{unknown:'bad'},hidden:[]},revision:3,publish:true})).rejects.toThrow('invalid');
   });
+  it('shares only published footer links across pages and projects', async()=>{
+    const t = convexTest(schema, modules);
+    const owner = t.withIdentity({subject:'user_testOwner'});
+    const profile = 'https://www.instagram.com/example/';
+    const save = {route:'/', value:{fields:{socialInstagram:profile}, hidden:[]}};
+    await owner.mutation(api.content.savePage, {...save, revision:0, publish:false});
+    expect((await t.query(api.content.publicPage, {route:'/about'})).socials.socialInstagram).toBe('');
+    await owner.mutation(api.content.savePage, {...save, revision:1, publish:true});
+    expect((await t.query(api.content.publicPage, {route:'/project'})).socials.socialInstagram).toBe(profile);
+    await owner.mutation(api.content.savePage, {...save, value:empty, revision:2, publish:true});
+    expect((await t.query(api.content.publicPage, {route:'/about'})).socials.socialInstagram).toBe('');
+  });
   it('publishes the chosen menu only and rejects unsafe destinations', async()=>{
     const t=convexTest(schema,modules);
     const a=t.withIdentity({subject:'user_testOwner'});

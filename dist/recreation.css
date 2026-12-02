@@ -115,3 +115,14 @@ header.on-dark [class*="__logo"] { filter: none !important; }
 .rating-portraits { justify-content: flex-start; align-items: center; }
 .rating-portraits img:first-child { object-position: 50% 30%; }
 .rating-portraits img:last-child { object-position: 76% 35%; }
+
+/* About Us cards use their existing opacity transition on scroll. */
+html:not(.motion-ready) [data-about-card], [data-about-card].is-revealed { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  html [data-about-card] { opacity: 1; transition: none; }
+}
+@media (min-width:1025px) {
+  .statistics-section-module-scss-module__W5FNja__blocks {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+footer [data-social-url]:not([href]) {cursor:default;}
+footer [data-social-url]:not([href]) [class*="__icons"] {visibility:hidden;}

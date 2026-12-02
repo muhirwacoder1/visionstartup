@@ -49,6 +49,18 @@
     });
   }
 
+  const aboutCards = $$('[data-about-card]');
+  if (aboutCards.length && !reduced) {
+    const revealCards = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.5) continue;
+        entry.target.classList.add('is-revealed');
+        revealCards.unobserve(entry.target);
+      }
+    }, { threshold: 0.5 });
+    aboutCards.forEach(card => revealCards.observe(card));
+  }
+
   // Values count up as the corresponding result panels enter view.
   const counters = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;

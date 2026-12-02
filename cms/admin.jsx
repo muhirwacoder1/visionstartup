@@ -125,7 +125,7 @@ function AssetField({label,value,onChange,kind='media',assets,upload,notify,embe
     {picker && <div className="asset-picker">{matches.map(a=><button className="button small" key={a.key} type="button" onClick={()=>{onChange(a.url);setPicker(false);}}>{a.name}</button>)}</div>}
   </div>;
 }
-function Preview({path, page, menu, projects, section, focusKey, onNavigate}) {
+function Preview({path, page, socials, menu, projects, section, focusKey, onNavigate}) {
   const iframe = useRef(null);
   const [device,setDevice] = useState(()=>matchMedia('(max-width: 620px)').matches ? 'mobile' : 'desktop');
   const [scale,setScale] = useState(.65);
@@ -137,7 +137,7 @@ function Preview({path, page, menu, projects, section, focusKey, onNavigate}) {
   const payload = useRef({});
   const pendingFocus = useRef(null);
   const send = () => iframe.current?.contentWindow?.postMessage({type:'nixtio-preview',...payload.current,focus:pendingFocus.current},location.origin);
-  useEffect(()=>{payload.current={route,page,menu,projects}; send();},[route,page,menu,projects]);
+  useEffect(()=>{payload.current={route,page,socials,menu,projects}; send();},[route,page,socials,menu,projects]);
   useEffect(()=>{
     pendingFocus.current = /^section-/.test(section||'') ? section : 'top';
     send();
@@ -205,6 +205,7 @@ function Studio({data,assets,actions,role,remote=false}) {
   const activePath = previewPath || (tab==='projects' && projEdit ? '/project/?slug='+previewSlug : tab==='pages' ? route : '/');
   const previewRoute = activePath.split('?')[0].replace(/\/+$/,'') || '/';
   const previewPage = pageWork[previewRoute]?.value || data.pages.find(p=>p.route===previewRoute)?.draft || blankPage;
+  const homeDraft = pageWork['/']?.value ?? data.pages.find(p=>p.route==='/')?.draft ?? blankPage;
   const previewProjects = data.projects.filter(p=>p.slug!==selected || tab!=='projects').map(p=>({slug:p.slug,content:projectWork[p.slug]?.value || p.draft}));
   if (tab==='projects' && projEdit) previewProjects.unshift({slug:previewSlug,content:projEdit});
   const editing = tab==='pages' || tab==='menu' || tab==='projects' && projEdit;
@@ -378,7 +379,7 @@ function Studio({data,assets,actions,role,remote=false}) {
             {editing && <div className="panel-bottom"><span className="badge">{dirty?'Unsaved changes':live && JSON.stringify(live)===JSON.stringify(draft)?'Published':draft?'Draft saved':'Ready to edit'}</span>
               {dirty && tab!=='projects' && <button className="text-button" onClick={reset}>Discard unsaved changes</button>}</div>}
           </section>
-          {showPreview && <Preview path={activePath} page={previewPage} menu={menuWork || data.menu ? menuEdit : null} projects={previewProjects} section={tab==='pages' && !previewPath ? activeSection?.id : ''} focusKey={focusKey} onNavigate={navigate}/>}
+          {showPreview && <Preview path={activePath} page={previewPage} socials={homeDraft.fields} menu={menuWork || data.menu ? menuEdit : null} projects={previewProjects} section={tab==='pages' && !previewPath ? activeSection?.id : ''} focusKey={focusKey} onNavigate={navigate}/>}
         </div>
       </div>
       {confirm && <div className="modal-backdrop"><section className="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">

@@ -185,6 +185,13 @@
     const page = data.page || { fields: {}, hidden: [] };
     for (const update of saved) update(page);
     nodes('[data-cms-section]').forEach(el => hide(el, page.hidden.includes(el.dataset.cmsSection)));
+    for (const link of nodes('footer [data-social-url]')) {
+      const value = data.socials?.[link.dataset.socialUrl];
+      let url;
+      try { url = new URL(value); } catch { /* Empty or incomplete draft URL. */ }
+      if (url?.protocol === 'https:' && !url.username && !url.password) link.href = url.href;
+      else link.removeAttribute('href');
+    }
     renderMenu(data.menu);
     renderCards(data.projects || []);
     renderDetail(data.projects || []);

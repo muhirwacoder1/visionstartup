@@ -14,6 +14,13 @@ const mediaOK = (s: string) => !s || /^\/assets\/[\w.%/-]+$/.test(s) && !s.inclu
   /^https:\/\/res\.cloudinary\.com\/[\w-]+\/(image|video)\/upload\//.test(s) ||
   /^https:\/\/player\.vimeo\.com\/video\/\d+(?:\?|$)/.test(s);
 const imageOK = (s: string) => !s || (/^\/assets\/.+\.(png|jpe?g|gif|webp|avif|svg)$/i.test(s) || s.includes("/image/upload/")) && mediaOK(s);
+const socialKeys = ["socialTwitter", "socialInstagram", "socialLinkedin"];
+const profileURL = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch { return false; }
+};
 const cleanPage = (route: string, value: Infer<typeof page>) => {
   const entry = manifest[route as keyof typeof manifest];
   if (!entry) return fail("Unknown page.");
@@ -22,6 +29,7 @@ const cleanPage = (route: string, value: Infer<typeof page>) => {
   for (const [key, val] of Object.entries(value.fields)) {
     const type = Object.hasOwn(types, key) ? types[key] : null;
     if (!type || val.length > (type === "text" ? 15000 : 2048)) fail("One of the page fields is invalid.");
+    if (socialKeys.includes(key) && val && !profileURL(val)) fail("Enter a full HTTPS profile URL.");
     if (type === "toggle" && val !== "true" && val !== "false" || type === "link" && !linkOK(val) || type === "media" && !mediaOK(val) ||
       type === "image" && !imageOK(val)) fail("Use an approved link or media URL.");
   }
@@ -54,14 +62,16 @@ export const access = query({ args: {}, returns: v.boolean(), handler: async ctx
 }});
 export const publicPage = query({
   args: { route: v.string(), slug: v.optional(v.string()) },
-  returns: v.object({ page: v.union(v.null(), page), menu: v.union(v.null(), menu), projects: v.array(v.object({ slug: v.string(), content: project })) }),
+  returns: v.object({ socials: v.record(v.string(), v.string()), page: v.union(v.null(), page), menu: v.union(v.null(), menu), projects: v.array(v.object({ slug: v.string(), content: project })) }),
   handler: async (ctx, { route, slug }) => {
     const content = Object.hasOwn(manifest, route) ? await ctx.db.query("pages").withIndex("by_route", q => q.eq("route", route)).unique() : null;
+    const home = route === "/" ? content : await ctx.db.query("pages").withIndex("by_route", q => q.eq("route", "/")).unique();
+    const socials = Object.fromEntries(socialKeys.map(key => [key, home?.live?.fields[key] ?? ""]));
     const settings = await ctx.db.query("settings").withIndex("by_key", q => q.eq("key", "menu")).unique();
     const rows = route === "/" || route === "/cases" ? await ctx.db.query("projects")
       .withIndex("by_published", q => q.gt("publishedAt", 0)).order("desc").take(50) :
       route === "/project" && slug && slugOK(slug) ? [await ctx.db.query("projects").withIndex("by_slug", q => q.eq("slug", slug)).unique()] : [];
-    return { page: content?.live ?? null, menu: settings?.live?.filter(i => i.visible) ?? null, projects: rows.flatMap(r => r?.live ? [{
+    return { socials, page: content?.live ?? null, menu: settings?.live?.filter(i => i.visible) ?? null, projects: rows.flatMap(r => r?.live ? [{
       slug: r.slug, content: route === "/project" ? r.live : { ...r.live, sections: [] },
     }] : []) };
   },
