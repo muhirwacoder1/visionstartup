@@ -111,3 +111,7 @@ header.on-dark [class*="__logo"] { filter: none !important; }
   .client-grid[role="list"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .client-grid .client-logo { height: 3.75rem; }
 }
+
+.rating-portraits { justify-content: flex-start; align-items: center; }
+.rating-portraits img:first-child { object-position: 50% 30%; }
+.rating-portraits img:last-child { object-position: 76% 35%; }
