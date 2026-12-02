@@ -10,6 +10,11 @@
       "source": "/cms/",
       "destination": "/admin/",
       "permanent": false
+    },
+    {
+      "source": "/assets/250-inc-showreel.mp4",
+      "destination": "https://studio250-showreel.roadtraffic-rw-a31e73.workers.dev/250-inc-showreel.mp4",
+      "permanent": false
     }
   ]
 }
